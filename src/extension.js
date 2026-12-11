@@ -46,7 +46,8 @@ function activate(context) {
       const version = codex.packageJSON.version;
       if (action === 'status') {
         const labels = { original: '原版入口', enabled: '已接入原生 Diff', legacy: '旧版手工补丁' };
-        const status = labels[info.state] + (preference === false ? '（本机已停用）' : '');
+        const jump = info.state === 'enabled' && info.webview?.current.equals(info.webview.patched);
+        const status = labels[info.state] + (jump ? '，支持点击文件定位' : '') + (preference === false ? '（本机已停用）' : '');
         if (pendingReload) void promptReload('Codex ' + version + ' · ' + status + '，等待重载。');
         else void message('Codex ' + version + ' · ' + status);
         return;
@@ -55,7 +56,7 @@ function activate(context) {
       const enable = action !== 'restore';
       if (action === 'startup' && preference === undefined && info.state !== 'enabled') {
         void message(
-          '是否备份并修改本机 Codex 的 Diff 入口？启用后会自动适配兼容更新，可用“恢复 Codex 原版 Diff”撤销。',
+          '是否备份并修改本机 Codex 的 Diff 入口与文件点击事件？启用后会自动适配兼容更新，可用“恢复 Codex 原版 Diff”撤销。',
           enableLabel, '暂不启用').then(async response => {
           if (state.get(stateKey) !== undefined) return;
           if (response === enableLabel) await manage('enable');
@@ -65,10 +66,12 @@ function activate(context) {
       }
 
       if (target()?.extensionPath !== codex.extensionPath) throw Error('Codex 已更新，请重新运行启用命令。');
-      const changed = await apply(codex, enable);
+      const changed = await apply(codex, enable, info);
       if (preference !== enable) await state.update(stateKey, enable);
       if (changed) pendingReload = true;
-      const status = enable ? '已接入 VS Code 原生 Diff。' : '已恢复 Codex 原版 Diff，自动接入已关闭。';
+      const status = !enable ? '已恢复 Codex 原版 Diff，自动接入已关闭。'
+        : info.selection ? '已接入原生 Diff，点击文件名可定位。'
+        : '已接入原生 Diff。当前 Codex 版本仅支持打开列表。';
       if (pendingReload) void promptReload(status + '请重新加载窗口以生效。');
       else if (changed || action !== 'startup') void message(status);
     } catch (err) {
@@ -84,10 +87,10 @@ function activate(context) {
   context.subscriptions.push(vscode.extensions.onDidChange(() => void manage('startup')));
   void manage('startup');
   return {
-    async openPatch(patch) {
+    async openPatch(patch, selected, cwd) {
       if (state.get(stateKey) === false || vscode.env.remoteName || !vscode.workspace.isTrusted) return false;
       try {
-        return await viewer.open(patch);
+        return await viewer.open(patch, selected, cwd);
       } catch {
         return false;
       }

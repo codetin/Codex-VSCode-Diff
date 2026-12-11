@@ -4,6 +4,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { createHash, randomUUID } = require('node:crypto');
 
+const { findWebview } = require('./webview');
 const targetId = 'openai.chatgpt';
 const manifest = require('../package.json');
 const extensionId = manifest.publisher + '.' + manifest.name;
@@ -14,7 +15,7 @@ const marker = '/*codex-vscode-diff:v1*/';
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
 // Only bridge the known Codex panel entry. Leave the original method body in place.
-function withBridge(source, id = extensionId) {
+function withBridge(source, id = extensionId, selection = true) {
   const matches = [...source.matchAll(/async showDiff\(([\w$]+),[\w$]+\)\{/g)];
   if (matches.length !== 1 || source.includes(marker)) return null;
   const match = matches[0];
@@ -31,9 +32,13 @@ function withBridge(source, id = extensionId) {
     'const nativePatch=' + arg + '.unifiedDiff;' +
     'const nativeBridge=require("vscode").extensions.getExtension("' + id + '");' +
     'if(nativeBridge&&(await nativeBridge.activate())?.openPatch&&' +
-    'await nativeBridge.exports.openPatch(nativePatch))return;' +
+    'await nativeBridge.exports.openPatch(nativePatch' +
+    (selection ? ',' + arg + '.nativeDiffPath,' + arg + '.cwd' : '') + '))return;' +
     '}catch{}';
-  return source.slice(0, start) + hook + source.slice(start);
+  const result = source.slice(0, start) + hook + source.slice(start);
+  if (!selection) return result;
+  return result.replace(/(case"show-diff":\{this\.showDiff\(\{)(?=unifiedDiff:([\w$]+)\.unifiedDiff,)/,
+    '$1nativeDiffPath:$2.nativeDiffPath,');
 }
 
 async function readRegular(file) {
@@ -70,14 +75,16 @@ async function inspect(target) {
   let state;
   if (current.equals(original)) state = 'original';
   else if (current.equals(patched)) state = 'enabled';
-  else if (hasBackup && current.equals(Buffer.from(withBridge(source, previousId)))) state = 'legacy';
+  else if (hasBackup && [previousId, extensionId].some(id =>
+    current.equals(Buffer.from(withBridge(source, id, false))))) state = 'legacy';
   else if (digest(current) === legacyHash && digest(original) === legacyOriginal) state = 'legacy';
   else throw Error('入口与备份不匹配，已停止以保护其他修改。');
-  return { entry, backup, current, original, patched, state, hasBackup };
+  const webview = await findWebview(root, readRegular);
+  const selection = !!webview && adapted.includes('this.showDiff({nativeDiffPath:');
+  return { entry, backup, current, original, patched, state, hasBackup, webview, selection };
 }
 
-async function apply(target, enable) {
-  const info = await inspect(target);
+async function writeChange(info, enable) {
   const { entry, backup, original, current, patched } = info;
   const desired = enable ? patched : original;
   if (current.equals(desired)) return false;
@@ -96,6 +103,24 @@ async function apply(target, enable) {
     await fs.unlink(temp).catch(() => {});
   }
   return true;
+}
+
+async function apply(target, enable, info) {
+  info ??= await inspect(target);
+  const chunk = info.webview;
+  const changeWebview = chunk && (!enable || info.selection);
+  const changed = await writeChange(info, enable);
+  try {
+    const webChanged = changeWebview && await writeChange(chunk, enable);
+    return Boolean(changed || webChanged);
+  } catch (error) {
+    // Preserve the exact previous bridge, including an older installed version.
+    if (changed) {
+      const current = enable ? info.patched : info.original;
+      await writeChange({ ...info, current, patched:info.current, hasBackup:true }, true);
+    }
+    throw error;
+  }
 }
 
 module.exports = { targetId, withBridge, inspect, apply };

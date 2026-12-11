@@ -2,6 +2,7 @@
 
 const { createHash } = require('node:crypto');
 const { parse } = require('./patch');
+const { selectedIndex } = require('./selection');
 const scheme = 'codex-vscode-diff';
 
 function createViewer(vscode) {
@@ -55,12 +56,15 @@ function createViewer(vscode) {
     }
     const resources = files.map((file, index) => ({
       originalUri: side(file.oldName, file.before, index + 'a'),
-      modifiedUri: side(file.newName, file.after, index + 'b')
+      // VS Code reveals by modifiedUri, even for a removed file.
+      modifiedUri: side(file.newName ?? file.oldName, file.after, index + 'b')
     }));
-    return { documents, resources, size, opening: 0 };
+    const names = files.map(({ oldName, newName }) => ({ oldName, newName }));
+    const source = vscode.Uri.from({ scheme: 'codex-vscode-diff-list', path: '/' + id });
+    return { documents, resources, names, source, size, opening: 0 };
   }
 
-  async function open(patch) {
+  async function open(patch, selected, cwd) {
     if (typeof patch !== 'string' || !patch || patch.length > 12 * 1024 * 1024) return false;
     const id = createHash('sha256').update(patch).digest('hex').slice(0, 24);
     let snapshot = snapshots.get(id);
@@ -78,7 +82,11 @@ function createViewer(vscode) {
     }
     snapshot.opening++;
     try {
+      const index = selectedIndex(snapshot.names, selected, cwd);
+      const resource = snapshot.resources[index];
       await vscode.commands.executeCommand('_workbench.openMultiDiffEditor', {
+        multiDiffSourceUri: snapshot.source,
+        reveal: resource ? { modifiedUri: resource.modifiedUri } : undefined,
         title: 'Codex · 本轮修改（补丁片段）', resources: snapshot.resources
       });
       return true;

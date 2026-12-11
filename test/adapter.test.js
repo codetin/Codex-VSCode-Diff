@@ -66,7 +66,7 @@ test('reversible, idempotent, refuses conflicting changes and read errors', asyn
   assert.equal(await apply(target,true), false);
   const info = await inspect(target);
   assert.match(info.current.toString(), /codetin\.codex-vscode-diff/);
-  await fs.writeFile(entry, withBridge(stub, 'localtools.codex-vscode-diff'));
+  await fs.writeFile(entry, withBridge(stub, 'localtools.codex-vscode-diff', false));
   assert.equal((await inspect(target)).state, 'legacy');
   assert.equal(await apply(target, true), true);
   assert.deepEqual(await fs.readFile(entry), info.patched);
@@ -95,7 +95,7 @@ test('native command uses only virtual documents with independent snapshots', as
   assert(await viewer.open(patch.replace('+new','+newer')));
   const [edit, added, deleted]=batches[0];
   assert.equal(added.originalUri, undefined);
-  assert.equal(deleted.modifiedUri, undefined);
+  assert.equal(provider.provideTextDocumentContent(deleted.modifiedUri), '');
   assert.equal(edit.originalUri.scheme, 'codex-vscode-diff');
   assert.match(provider.provideTextDocumentContent(edit.modifiedUri), /new\n/);
   assert.match(provider.provideTextDocumentContent(batches[1][0].modifiedUri), /newer\n/);
