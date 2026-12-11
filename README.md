@@ -1,6 +1,8 @@
-<p align="center"><img src="https://codetin.gallery.vsassets.io/_apis/public/gallery/publisher/codetin/extension/codex-vscode-diff/1.0.2/assetbyname/Microsoft.VisualStudio.Services.Icons.Default" width="112" height="112" alt="Codex VSCode Diff · 紫色像素猫"></p>
+<p align="center"><img src="assets/icon.png" width="112" height="112" alt="Codex VSCode Diff · 紫色像素猫"></p>
 
 # Codex VSCode Diff
+
+**[简体中文](README.md)** · [English](README.en.md)
 
 在 Codex 对话的修改清单里点击文件名，直接定位到 VS Code 原生差异视图中的这个文件。再次点击同轮的其他文件时，会在同一标签页内跳转。点击“查看修改”仍可浏览整轮补丁。列表保留新增、删除和修改文件。每个片段的 `@@` 头标出了原文件和新文件的行号。
 
@@ -9,7 +11,7 @@
 ## 安装与使用
 
 1. 在桌面版 VS Code 中安装 [OpenAI Codex](https://marketplace.visualstudio.com/items?itemName=openai.chatgpt)，打开本地受信任的项目。
-2. 在扩展面板中搜索 `@id:codetin.codex-vscode-diff` 并安装，或执行下方命令。
+2. 从 [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=codetin.codex-vscode-diff) 安装本扩展，也可以在扩展面板中搜索 `@id:codetin.codex-vscode-diff` 或执行下方命令。
 3. 点击「启用原生 Diff」，再点击「重新加载窗口」。若错过提示，运行命令 `Codex VSCode Diff: 启用原生 Diff`。
 4. 在 Codex 对话中点击查看修改。原生标签标题为「Codex · 本轮修改（补丁片段）」。
 

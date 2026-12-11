@@ -1,5 +1,10 @@
 # Codex VSCode Diff
 
+## 1.0.3
+
+- 新增英文版 README，在 GitHub 和 Marketplace 说明顶部提供中英文切换链接。
+- Added an English README and links to both languages on GitHub and the VS Code Marketplace.
+
 ## 1.0.2
 
 - 点击修改清单中的文件直接定位其 Diff，同一轮修改复用原生标签页。
