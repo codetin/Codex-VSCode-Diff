@@ -3,7 +3,7 @@
   "displayName": "Codex VSCode Diff",
   "description": "在 VS Code 原生多文件差异编辑器里查看 Codex 当轮修改。首次启用会备份并修改本机 Codex 扩展入口，支持恢复。",
   "publisher": "codetin",
-  "version": "1.0.3",
+  "version": "1.1.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/codetin/Codex-VSCode-Diff.git"
@@ -32,6 +32,25 @@
     }
   },
   "contributes": {
+    "configuration": {
+      "title": "Codex VSCode Diff",
+      "properties": {
+        "codexVSCodeDiff.diffViewer": {
+          "type": "string",
+          "enum": ["native", "codex"],
+          "enumItemLabels": ["VS Code 原生 Diff", "Codex 自带 Diff"],
+          "default": "native",
+          "description": "选择点击「查看修改」或打开文件差异时使用的查看器。"
+        },
+        "codexVSCodeDiff.fileClickAction": {
+          "type": "string",
+          "enum": ["diff", "file"],
+          "enumItemLabels": ["打开 Diff", "直接打开文件"],
+          "default": "diff",
+          "description": "点击 Codex 修改清单中的文件名时，打开差异或直接打开本地文件。文件不可用时回退到所选的差异查看器。"
+        }
+      }
+    },
     "commands": [
       {
         "command": "codexVSCodeDiff.enable",
@@ -52,7 +71,7 @@
   },
   "scripts": {
     "test": "node --test test/*.test.js",
-    "package": "vsce package --no-dependencies --githubBranch main --skip-license -o dist/codex-vscode-diff-1.0.3.vsix"
+    "package": "vsce package --no-dependencies --githubBranch main --skip-license -o dist/codex-vscode-diff-1.1.0.vsix"
   },
   "devDependencies": {
     "@vscode/vsce": "4.1.0"

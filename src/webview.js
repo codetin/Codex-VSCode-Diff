@@ -18,6 +18,29 @@ function withSelection(source) {
   return count ? result : null;
 }
 
+// A one-file overview also passes a string. Mark only the ordinary row click
+// and reuse the path resolver Codex uses for its Ctrl/Cmd-click action.
+function withFileRows(source) {
+  const dispatch = /nativeDiffPath:typeof ([\w$]+)==="string"\?\1:void 0,unifiedDiff:/g;
+  for (const match of source.matchAll(dispatch)) {
+    const start = match.index;
+    const tail = source.slice(start, start + 1000);
+    const resolver = /modifiedClick:!0,openInSidePanel:!0,path:([\w$]+)\([\w$]+\)/.exec(tail);
+    if (!resolver || tail.slice(0, resolver.index).includes('dispatchMessage(')) continue;
+    const row = /\(([\w$]+),([\w$]+)\)=>\{\2\.metaKey\|\|\2\.ctrlKey\?[\w$]+\(\1\):([\w$]+)\(\1\)\}/.exec(tail);
+    if (!row || row.index < resolver.index) continue;
+    const [, file, , handler] = row;
+    const value = match[0].replace(':void 0,', ':' + match[1] + '?.nativeDiffRow,');
+    // A resolver failure must leave the normal diff action available.
+    const resolve = '(()=>{try{return ' + resolver[1] + '(' + file + ')}catch{return null}})()';
+    const call = handler + '({nativeDiffRow:{path:' + file + ',file:' + resolve + '}})';
+    const updated = row[0].replace(':' + handler + '(' + file + ')', () => ':' + call);
+    return source.slice(0, start) + value + tail.slice(match[0].length, row.index)
+      + updated + source.slice(start + row.index + row[0].length);
+  }
+  return source;
+}
+
 async function findWebview(root, readRegular) {
   const dir = path.join(root, 'webview', 'assets', 'async');
   let listing;
@@ -47,14 +70,16 @@ async function findWebview(root, readRegular) {
     if (!original.includes('dispatchMessage("show-diff"') || !original.includes('modifiedClick:!0')) continue;
     const adapted = withSelection(original.toString('utf8'));
     if (!adapted || !Buffer.from(original.toString('utf8')).equals(original)) continue;
-    const patched = Buffer.from(adapted);
-    if (!current.equals(original) && !current.equals(patched)) {
+    const rows = withFileRows(adapted);
+    const patched = Buffer.from(rows);
+    // Accept the exact 1.0.2/1.0.3 patch on upgrade, never unrelated edits.
+    if (!current.equals(original) && !current.equals(patched) && !current.equals(Buffer.from(adapted))) {
       throw Error('Codex 文件列表与备份不一致，已保留现有修改。');
     }
-    return { entry, backup, current, original, patched, hasBackup };
+    return { entry, backup, current, original, patched, hasBackup, fileRows: rows !== adapted };
   }
   if (backups.length) throw Error('无法确认原来的文件列表备份，请核对 Codex 安装。');
   return null;
 }
 
-module.exports = { withSelection, findWebview };
+module.exports = { withSelection, withFileRows, findWebview };

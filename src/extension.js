@@ -3,6 +3,7 @@
 const vscode = require('vscode');
 const { targetId, inspect, apply } = require('./bridge');
 const { createViewer } = require('./viewer');
+const { preferences, routeClick } = require('./routing');
 
 const title = 'Codex VSCode Diff';
 const stateKey = 'manageLocalCodex';
@@ -17,6 +18,14 @@ function activate(context) {
   let operations = Promise.resolve();
   let lastTarget;
   let pendingReload = false;
+
+  function settingsStatus(info) {
+    const { codex, file } = preferences(vscode);
+    const mode = codex ? 'Codex 自带 Diff' : 'VS Code 原生 Diff';
+    if (!info.selection) return mode + '，当前版本仅支持打开列表';
+    if (!file) return mode + '，点击文件名打开 Diff';
+    return mode + (info.webview.fileRows ? '，点击文件名打开文件' : '，未识别文件行，点击时打开 Diff');
+  }
 
   async function promptReload(text) {
     if (await message(text, reload) === reload) {
@@ -45,9 +54,9 @@ function activate(context) {
       const info = await inspect(codex);
       const version = codex.packageJSON.version;
       if (action === 'status') {
-        const labels = { original: '原版入口', enabled: '已接入原生 Diff', legacy: '旧版手工补丁' };
-        const jump = info.state === 'enabled' && info.webview?.current.equals(info.webview.patched);
-        const status = labels[info.state] + (jump ? '，支持点击文件定位' : '') + (preference === false ? '（本机已停用）' : '');
+        const labels = { original: '原版入口', enabled: '已接入', legacy: '旧版接入' };
+        const ready = info.state === 'enabled' && (!info.selection || info.webview.current.equals(info.webview.patched));
+        const status = labels[info.state] + (ready ? '，' + settingsStatus(info) : '') + (preference === false ? '（本机已停用）' : '');
         if (pendingReload) void promptReload('Codex ' + version + ' · ' + status + '，等待重载。');
         else void message('Codex ' + version + ' · ' + status);
         return;
@@ -70,8 +79,7 @@ function activate(context) {
       if (preference !== enable) await state.update(stateKey, enable);
       if (changed) pendingReload = true;
       const status = !enable ? '已恢复 Codex 原版 Diff，自动接入已关闭。'
-        : info.selection ? '已接入原生 Diff，点击文件名可定位。'
-        : '已接入原生 Diff。当前 Codex 版本仅支持打开列表。';
+        : '已接入，使用' + settingsStatus(info) + '。';
       if (pendingReload) void promptReload(status + '请重新加载窗口以生效。');
       else if (changed || action !== 'startup') void message(status);
     } catch (err) {
@@ -90,7 +98,7 @@ function activate(context) {
     async openPatch(patch, selected, cwd) {
       if (state.get(stateKey) === false || vscode.env.remoteName || !vscode.workspace.isTrusted) return false;
       try {
-        return await viewer.open(patch, selected, cwd);
+        return await routeClick(vscode, viewer, patch, selected, cwd);
       } catch {
         return false;
       }

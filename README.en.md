@@ -4,7 +4,7 @@
 
 [简体中文](README.md) · **[English](README.en.md)**
 
-Click a changed file in Codex chat to see its diff in VS Code’s native multi-file diff editor. Select another file from the same turn to jump to it in the same tab. Choose **View changes** to review the whole patch, including added, deleted, and modified files.
+By default, clicking a changed file in Codex chat shows its diff in VS Code’s native multi-file diff editor. Select another file from the same turn to jump to it in the same tab. You can also use the Codex diff viewer or open files directly.
 
 **Before you enable it**  This independent third-party extension asks for permission to back up and modify the diff handler and the file list’s click handler in your local Codex installation. You can restore the original files from the Command Palette before uninstalling.
 
@@ -20,6 +20,19 @@ code --install-extension codetin.codex-vscode-diff
 ```
 
 If you installed the old `localtools.codex-vscode-diff` build, uninstall it first. Both versions register the same commands. The new version recognizes the previous integration and reuses the original backup after verifying it.
+
+## Diff viewer and file clicks
+
+These settings require version 1.1.0 or later. To try the GitHub build, download the [1.1.0 VSIX](https://github.com/codetin/Codex-VSCode-Diff/raw/main/dist/codex-vscode-diff-1.1.0.vsix) and run **Extensions: Install from VSIX** in VS Code. Reload when prompted after enabling or upgrading.
+
+Search for `@ext:codetin.codex-vscode-diff` in VS Code Settings. Both settings take effect on the next click and work independently.
+
+| Setting | Default | Alternative |
+| --- | --- | --- |
+| `codexVSCodeDiff.diffViewer` | `native` uses VS Code’s native diff editor | `codex` uses the built-in Codex diff viewer |
+| `codexVSCodeDiff.fileClickAction` | `diff` opens the selected viewer | `file` opens the local file directly |
+
+**View changes** always opens the selected diff viewer, even for a single file. If a file was deleted, cannot be opened, or the file row cannot be identified, you still get the diff. Cmd/Ctrl-click keeps its usual Codex behavior. Choosing `codex` keeps the integration active so you can still open files directly.
 
 ## How it works
 
@@ -38,7 +51,7 @@ If you disable or uninstall the extension without restoring first, the modified 
 ## Scope and limitations
 
 - Both sides of the diff are read-only virtual documents. They contain only the lines included in the patch from Codex. The editor numbers lines within these excerpts. Use the `@@` hunk headers to find the original and updated line numbers.
-- The extension handles the separate Codex Diff tab. Codex still renders inline previews in chat. Restore the original view if you need Codex’s review comments.
+- Codex still renders inline previews in chat. Set the viewer to `codex` to use Codex’s review comments.
 - Patches stay in memory in the current window. Closing a tab releases its cached patch. After a window reload, reopen the patch from the conversation.
 - The original panel opens for unrecognized patches, binary changes, rename-only changes, oversized patches, or a failed native editor command.
 - The extension supports trusted local workspaces in desktop VS Code. Remote windows and browser sessions are unsupported. It uses VS Code’s internal `_workbench.openMultiDiffEditor` command, so compatibility depends on VS Code and Codex. The integration was tested on macOS arm64 with VS Code 1.150.0 and the Codex 26.1204.51411 diff handler.

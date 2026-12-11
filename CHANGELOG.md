@@ -1,5 +1,10 @@
 # Codex VSCode Diff
 
+## 1.1.0
+
+- 独立选择 Diff 查看器和文件行的点击操作。默认仍使用原生 Diff 并定位到所选文件。
+- Choose the diff viewer and file click action independently. The default still reveals the selected file in VS Code’s native diff editor.
+
 ## 1.0.3
 
 - 新增英文版 README，在 GitHub 和 Marketplace 说明顶部提供中英文切换链接。
