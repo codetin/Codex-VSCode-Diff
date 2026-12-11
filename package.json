@@ -1,0 +1,30 @@
+{
+  "name": "codex-vscode-diff",
+  "displayName": "Codex VSCode Diff",
+  "description": "从 Codex 对话打开 VS Code 原生多文件差异视图。只读展示本轮补丁，支持一键接入和恢复。",
+  "publisher": "localtools",
+  "version": "1.0.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "engines": { "vscode": "^1.96.2" },
+  "categories": ["Other"],
+  "activationEvents": ["onStartupFinished"],
+  "main": "./src/extension.js",
+  "extensionKind": ["ui"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": false },
+    "virtualWorkspaces": { "supported": false }
+  },
+  "contributes": {
+    "commands": [
+      { "command": "codexVSCodeDiff.enable", "title": "启用原生 Diff", "category": "Codex VSCode Diff" },
+      { "command": "codexVSCodeDiff.restore", "title": "恢复 Codex 原版 Diff", "category": "Codex VSCode Diff" },
+      { "command": "codexVSCodeDiff.status", "title": "查看接入状态", "category": "Codex VSCode Diff" }
+    ]
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "package": "vsce package --no-dependencies --allow-missing-repository --skip-license -o dist/codex-vscode-diff-1.0.0.vsix"
+  },
+  "devDependencies": { "@vscode/vsce": "4.1.0" }
+}
