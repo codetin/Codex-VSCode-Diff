@@ -5,14 +5,16 @@ const path = require('node:path');
 const { createHash, randomUUID } = require('node:crypto');
 
 const targetId = 'openai.chatgpt';
-const extensionId = 'localtools.codex-vscode-diff';
+const manifest = require('../package.json');
+const extensionId = manifest.publisher + '.' + manifest.name;
+const previousId = 'localtools.codex-vscode-diff';
 const legacyHash = 'fd2bddfc9e0ac88e97f178db49df5656952417bd9abdbd652059b09a784d39b6';
 const legacyOriginal = 'd2214bfcfe5f313cc175500079e67f7d0b930d5b41d74c48779c3dcbc5fd28bb';
 const marker = '/*codex-vscode-diff:v1*/';
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 
 // Only bridge the known Codex panel entry. Leave the original method body in place.
-function withBridge(source) {
+function withBridge(source, id = extensionId) {
   const matches = [...source.matchAll(/async showDiff\(([\w$]+),[\w$]+\)\{/g)];
   if (matches.length !== 1 || source.includes(marker)) return null;
   const match = matches[0];
@@ -27,7 +29,7 @@ function withBridge(source) {
   // The export is resolved on each click. Disabled/missing/failed adapter -> stock panel.
   const hook = marker + 'try{' +
     'const nativePatch=' + arg + '.unifiedDiff;' +
-    'const nativeBridge=require("vscode").extensions.getExtension("' + extensionId + '");' +
+    'const nativeBridge=require("vscode").extensions.getExtension("' + id + '");' +
     'if(nativeBridge&&(await nativeBridge.activate())?.openPatch&&' +
     'await nativeBridge.exports.openPatch(nativePatch))return;' +
     '}catch{}';
@@ -68,6 +70,7 @@ async function inspect(target) {
   let state;
   if (current.equals(original)) state = 'original';
   else if (current.equals(patched)) state = 'enabled';
+  else if (hasBackup && current.equals(Buffer.from(withBridge(source, previousId)))) state = 'legacy';
   else if (digest(current) === legacyHash && digest(original) === legacyOriginal) state = 'legacy';
   else throw Error('入口与备份不匹配，已停止以保护其他修改。');
   return { entry, backup, current, original, patched, state, hasBackup };

@@ -1,15 +1,23 @@
+<p align="center"><img src="https://codetin.gallery.vsassets.io/_apis/public/gallery/publisher/codetin/extension/codex-vscode-diff/1.0.1/assetbyname/Microsoft.VisualStudio.Services.Icons.Default" width="112" height="112" alt="Codex VSCode Diff · 紫色像素猫"></p>
+
 # Codex VSCode Diff
 
 在 Codex 对话里点击“查看修改”，用 VS Code 原生多文件差异编辑器查看这一轮的补丁。列表保留新增、删除和修改文件。每个片段的 `@@` 头标出了原文件和新文件的行号。
 
-## 在另一台电脑安装
+**接入方式**  这是独立开发的第三方扩展。首次启用需要你确认备份并修改本机 Codex 扩展的 Diff 入口。卸载前可通过命令面板恢复原版。
 
-1. 在桌面版 VS Code 中安装 OpenAI 的 Codex 扩展（`openai.chatgpt`），打开本地受信任的项目。
-2. 复制 `dist` 里的 VSIX 到目标电脑。打开扩展面板，点击右上角的「…」，选择「从 VSIX 安装…」并选中该文件。
-3. 收到提示后点击「启用原生 Diff」，再点击「重新加载窗口」。若错过提示，打开命令面板运行 `Codex VSCode Diff: 启用原生 Diff`。
-4. 在 Codex 对话里重新点击查看修改。原生标签标题为「Codex · 本轮修改（补丁片段）」。
+## 安装与使用
 
-也可以在安装包所在目录运行 `code --install-extension codex-vscode-diff-1.0.0.vsix`。运行时只需要 VS Code 和 Codex。
+1. 在桌面版 VS Code 中安装 [OpenAI Codex](https://marketplace.visualstudio.com/items?itemName=openai.chatgpt)，打开本地受信任的项目。
+2. 在扩展面板中搜索 `@id:codetin.codex-vscode-diff` 并安装，或执行下方命令。
+3. 点击「启用原生 Diff」，再点击「重新加载窗口」。若错过提示，运行命令 `Codex VSCode Diff: 启用原生 Diff`。
+4. 在 Codex 对话中点击查看修改。原生标签标题为「Codex · 本轮修改（补丁片段）」。
+
+```sh
+code --install-extension codetin.codex-vscode-diff
+```
+
+如果你安装过旧的 `localtools.codex-vscode-diff`，先卸载旧扩展，再安装此版本，避免两个扩展注册同名命令。启用时会识别旧版接入代码，并沿用已验证的原版备份。
 
 ## 接入与恢复
 
@@ -25,7 +33,7 @@ Codex 的独立 Diff 按钮由内部方法处理。首次启用会备份本机 C
 - 接管独立 Codex Diff 标签页。对话里的内嵌预览仍由 Codex 处理。需要 Codex 专属评论控件时可恢复原版。
 - 补丁只在当前窗口内存中处理，关闭标签后释放对应缓存。重载前打开的旧标签可从对话重新打开。无法解析、二进制、纯重命名、过大的补丁或原生命令异常均回退到原面板。
 - 适用于本地受信任的桌面窗口。使用 VS Code 内部命令 `_workbench.openMultiDiffEditor`，兼容性取决于 VS Code 及 Codex 的实现。测试环境为 macOS arm64、VS Code 1.150.0、Codex 26.1204.51411 的入口。远程窗口和浏览器版不在支持范围。
-- 这是本地第三方适配。安装包只含适配代码与说明，未打包 Codex 文件。
+- 安装包包含本扩展的代码、图标与说明，Codex 由用户单独安装。
 
 ## 开发
 

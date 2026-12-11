@@ -2,3 +2,5 @@
 !package.json
 !README.md
 !src/*.js
+!assets/icon.png
+!CHANGELOG.md

@@ -1,30 +1,64 @@
 {
   "name": "codex-vscode-diff",
   "displayName": "Codex VSCode Diff",
-  "description": "从 Codex 对话打开 VS Code 原生多文件差异视图。只读展示本轮补丁，支持一键接入和恢复。",
-  "publisher": "localtools",
-  "version": "1.0.0",
+  "description": "在 VS Code 原生多文件差异编辑器里查看 Codex 当轮修改。首次启用会备份并修改本机 Codex 扩展入口，支持恢复。",
+  "publisher": "codetin",
+  "version": "1.0.1",
   "private": true,
   "license": "UNLICENSED",
-  "engines": { "vscode": "^1.96.2" },
-  "categories": ["Other"],
-  "activationEvents": ["onStartupFinished"],
+  "engines": {
+    "vscode": "^1.96.2"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
   "main": "./src/extension.js",
-  "extensionKind": ["ui"],
+  "extensionKind": [
+    "ui"
+  ],
   "capabilities": {
-    "untrustedWorkspaces": { "supported": false },
-    "virtualWorkspaces": { "supported": false }
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
   },
   "contributes": {
     "commands": [
-      { "command": "codexVSCodeDiff.enable", "title": "启用原生 Diff", "category": "Codex VSCode Diff" },
-      { "command": "codexVSCodeDiff.restore", "title": "恢复 Codex 原版 Diff", "category": "Codex VSCode Diff" },
-      { "command": "codexVSCodeDiff.status", "title": "查看接入状态", "category": "Codex VSCode Diff" }
+      {
+        "command": "codexVSCodeDiff.enable",
+        "title": "启用原生 Diff",
+        "category": "Codex VSCode Diff"
+      },
+      {
+        "command": "codexVSCodeDiff.restore",
+        "title": "恢复 Codex 原版 Diff",
+        "category": "Codex VSCode Diff"
+      },
+      {
+        "command": "codexVSCodeDiff.status",
+        "title": "查看接入状态",
+        "category": "Codex VSCode Diff"
+      }
     ]
   },
   "scripts": {
     "test": "node --test test/*.test.js",
-    "package": "vsce package --no-dependencies --allow-missing-repository --skip-license -o dist/codex-vscode-diff-1.0.0.vsix"
+    "package": "vsce package --no-dependencies --allow-missing-repository --skip-license -o dist/codex-vscode-diff-1.0.1.vsix"
   },
-  "devDependencies": { "@vscode/vsce": "4.1.0" }
+  "devDependencies": {
+    "@vscode/vsce": "4.1.0"
+  },
+  "icon": "assets/icon.png",
+  "keywords": [
+    "Codex",
+    "diff",
+    "code review",
+    "patch",
+    "multi diff"
+  ]
 }

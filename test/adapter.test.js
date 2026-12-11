@@ -65,6 +65,11 @@ test('reversible, idempotent, refuses conflicting changes and read errors', asyn
   assert.equal(await apply(target,true), true);
   assert.equal(await apply(target,true), false);
   const info = await inspect(target);
+  assert.match(info.current.toString(), /codetin\.codex-vscode-diff/);
+  await fs.writeFile(entry, withBridge(stub, 'localtools.codex-vscode-diff'));
+  assert.equal((await inspect(target)).state, 'legacy');
+  assert.equal(await apply(target, true), true);
+  assert.deepEqual(await fs.readFile(entry), info.patched);
   assert.equal(info.state, 'enabled');
   assert.equal(await fs.readFile(info.backup, 'utf8'), stub);
   assert.equal(await apply(target,false), true);
