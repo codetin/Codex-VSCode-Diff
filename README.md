@@ -23,7 +23,7 @@ code --install-extension codetin.codex-vscode-diff
 
 ## 查看器和文件点击设置
 
-以下设置从 1.1.0 开始提供。使用 GitHub 版本时，在 VS Code 中运行「扩展: 从 VSIX 安装」，选择 [1.1.0 安装包](https://github.com/codetin/Codex-VSCode-Diff/raw/main/dist/codex-vscode-diff-1.1.0.vsix)。首次启用或升级后按提示重载窗口。
+以下设置从 1.1.0 开始提供。使用 GitHub 版本时，在 VS Code 中运行「扩展: 从 VSIX 安装」，选择 [1.1.1 安装包](https://github.com/codetin/Codex-VSCode-Diff/raw/main/dist/codex-vscode-diff-1.1.1.vsix)。首次启用或升级后按提示重载窗口。
 
 打开 VS Code 设置，搜索 `@ext:codetin.codex-vscode-diff`。两个设置互相独立，改完后下次点击即生效。
 
@@ -32,7 +32,7 @@ code --install-extension codetin.codex-vscode-diff
 | `codexVSCodeDiff.diffViewer` | `native` 使用 VS Code 原生 Diff | `codex` 使用 Codex 自带 Diff |
 | `codexVSCodeDiff.fileClickAction` | `diff` 点击文件名打开所选 Diff | `file` 点击文件名直接打开本地文件 |
 
-「查看修改」始终打开所选 Diff，即使清单中只有一个文件。文件已删除、无法打开或无法识别文件行时，仍会显示差异。⌘ / Ctrl 点击保留 Codex 自带操作。选择 `codex` 会保留插件接入，仍可使用直接打开文件的功能。
+从 1.1.1 起，只有一个文件时，点击「已编辑 文件名」标题也遵循文件点击设置。右侧的「查看变更」按钮和多文件清单的标题始终打开所选 Diff。文件已删除、无法打开或无法识别文件行时，仍会显示差异。⌘ / Ctrl 点击保留 Codex 自带操作。选择 `codex` 会保留插件接入，仍可使用直接打开文件的功能。
 
 ## 接入与恢复
 

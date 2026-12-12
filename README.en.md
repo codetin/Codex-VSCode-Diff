@@ -23,7 +23,7 @@ If you installed the old `localtools.codex-vscode-diff` build, uninstall it firs
 
 ## Diff viewer and file clicks
 
-These settings require version 1.1.0 or later. To try the GitHub build, download the [1.1.0 VSIX](https://github.com/codetin/Codex-VSCode-Diff/raw/main/dist/codex-vscode-diff-1.1.0.vsix) and run **Extensions: Install from VSIX** in VS Code. Reload when prompted after enabling or upgrading.
+These settings require version 1.1.0 or later. To try the GitHub build, download the [1.1.1 VSIX](https://github.com/codetin/Codex-VSCode-Diff/raw/main/dist/codex-vscode-diff-1.1.1.vsix) and run **Extensions: Install from VSIX** in VS Code. Reload when prompted after enabling or upgrading.
 
 Search for `@ext:codetin.codex-vscode-diff` in VS Code Settings. Both settings take effect on the next click and work independently.
 
@@ -32,7 +32,7 @@ Search for `@ext:codetin.codex-vscode-diff` in VS Code Settings. Both settings t
 | `codexVSCodeDiff.diffViewer` | `native` uses VS Code’s native diff editor | `codex` uses the built-in Codex diff viewer |
 | `codexVSCodeDiff.fileClickAction` | `diff` opens the selected viewer | `file` opens the local file directly |
 
-**View changes** always opens the selected diff viewer, even for a single file. If a file was deleted, cannot be opened, or the file row cannot be identified, you still get the diff. Cmd/Ctrl-click keeps its usual Codex behavior. Choosing `codex` keeps the integration active so you can still open files directly.
+Starting in 1.1.1, clicking the **Edited filename** header for a single file follows the file click setting. The **View changes** button and multi-file headers always open the selected diff viewer. If a file was deleted, cannot be opened, or the file row cannot be identified, you still get the diff. Cmd/Ctrl-click keeps its usual Codex behavior. Choosing `codex` keeps the integration active so you can still open files directly.
 
 ## How it works
 

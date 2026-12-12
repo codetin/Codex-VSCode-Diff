@@ -3,7 +3,7 @@
   "displayName": "Codex VSCode Diff",
   "description": "在 VS Code 原生多文件差异编辑器里查看 Codex 当轮修改。首次启用会备份并修改本机 Codex 扩展入口，支持恢复。",
   "publisher": "codetin",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "repository": {
     "type": "git",
     "url": "https://github.com/codetin/Codex-VSCode-Diff.git"
@@ -71,7 +71,7 @@
   },
   "scripts": {
     "test": "node --test test/*.test.js",
-    "package": "vsce package --no-dependencies --githubBranch main --skip-license -o dist/codex-vscode-diff-1.1.0.vsix"
+    "package": "vsce package --no-dependencies --githubBranch main --skip-license -o dist/codex-vscode-diff-1.1.1.vsix"
   },
   "devDependencies": {
     "@vscode/vsce": "4.1.0"

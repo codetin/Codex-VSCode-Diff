@@ -1,5 +1,10 @@
 # Codex VSCode Diff
 
+## 1.1.1
+
+- 修复点击单文件标题时忽略「直接打开文件」设置的问题。右侧「查看变更」仍打开所选 Diff。
+- Fixed single-file headers ignoring the direct-open setting. The separate View changes button still opens the selected diff viewer.
+
 ## 1.1.0
 
 - 独立选择 Diff 查看器和文件行的点击操作。默认仍使用原生 Diff 并定位到所选文件。

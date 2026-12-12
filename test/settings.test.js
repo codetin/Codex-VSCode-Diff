@@ -104,7 +104,56 @@ test('only file rows carry a resolved path, preserving the overview and modifier
   assert.equal(withFileRows(unsupported), unsupported);
 });
 
-test('upgrades a 1.0.3 file list in place, restores it, and refuses a conflicting edit', async t => {
+// In a completed turn the header and the separate review button both receive
+// the only file's path. A multi-file header receives undefined.
+const card = 'const only=1===count?summary.files[0]:void 0;' + web +
+  'const header={onClick:()=>{show(only?.path)}};' +
+  'const review={onClick:e=>{e.stopPropagation(),show(only?.path)}};';
+
+test('one-file header acts like a row, while review and multi-file headers still open diffs', async () => {
+  const source = withFileRows(withSelection(card));
+  const render = Function('bus', 'item', 'resolve', 'count', 'summary', source + 'return {header,review}');
+  const config = { fileClickAction: 'file' };
+  const { click } = setup(config);
+  let selected;
+  const bus = {dispatchMessage: (_, data) => { selected = data.nativeDiffPath; }};
+  const make = (count, resolve = () => file) => render(bus, {}, resolve, count, {files: [row]});
+  const { header, review } = make(1);
+  for (const diffViewer of ['native', 'codex']) {
+    config.diffViewer = diffViewer;
+    const diff = diffViewer === 'native' ? [['native', 'patch', row.path, root]] : [['codex']];
+    config.fileClickAction = 'file';
+    header.onClick({});
+    assert.deepEqual(selected, row);
+    assert.deepEqual(await click(selected), [['vscode.open', file]]);
+    let stopped = false;
+    review.onClick({ stopPropagation() { stopped = true; } });
+    assert.equal(stopped, true);
+    assert.equal(selected, row.path);
+    assert.deepEqual(await click(selected), diff);
+    make(2).header.onClick({});
+    assert.equal(selected, undefined);
+    for (const event of [{metaKey:true}, {ctrlKey:true}]) {
+      header.onClick(event);
+      assert.equal(selected, row.path);
+    }
+    make(1, () => { throw Error('unresolved'); }).header.onClick({});
+    assert.deepEqual(await click(selected), diff);
+    config.fileClickAction = 'diff';
+    header.onClick({});
+    assert.deepEqual(await click(selected), diff);
+  }
+});
+
+test('unrecognized header or review button leaves the original header action in place', () => {
+  for (const changed of [card.replace('1===count', '2===count'), card.replace('stopPropagation()', 'preventDefault()'),
+    card.replace('()=>{show(only?.path)}', '()=>{view(only?.path)}')]) {
+    const source = withSelection(changed);
+    assert.equal(withFileRows(source), withFileRows(source, false));
+  }
+});
+
+test('upgrades 1.0.3 and 1.1.0 file lists, restores the original and refuses conflicting edits', async t => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'codex-settings-'));
   t.after(() => fs.rm(dir, {recursive:true, force:true}));
   const target = {extensionPath:dir, id:targetId, extensionUri:{scheme:'file'}, packageJSON:{main:'out/extension.js'}};
@@ -113,17 +162,24 @@ test('upgrades a 1.0.3 file list in place, restores it, and refuses a conflictin
   for (const f of [entry, asset]) await fs.mkdir(path.dirname(f), {recursive:true});
   const host = 'class Panel {send(r){switch(r.type){case"show-diff":{this.showDiff({unifiedDiff:r.unifiedDiff,cwd:r.cwd},null);break}}}async showDiff(a,b){this.diffPanel="Codex Diff";this.showPanel("/diff",{unifiedDiff:a.unifiedDiff,cwd:a.cwd})}async other(){}}';
   await fs.writeFile(entry, host);
-  await fs.writeFile(asset, web);
+  await fs.writeFile(asset, card);
   await apply(target, true);
-  await fs.writeFile(asset, withSelection(web));
-  const info = await inspect(target);
-  assert.equal(info.webview.fileRows, true);
-  assert.equal(await apply(target, true), true);
-  assert.equal(await apply(target, true), false);
-  assert.equal(await fs.readFile(asset, 'utf8'), withFileRows(withSelection(web)));
-  await apply(target, false);
-  assert.equal(await fs.readFile(asset, 'utf8'), web);
-  assert.equal(await fs.readFile(entry, 'utf8'), host);
-  await fs.writeFile(asset, withSelection(web) + '// local');
+  const selected = withSelection(card);
+  const oldRows = withFileRows(selected, false);
+  const patched = withFileRows(selected);
+  assert.notEqual(oldRows, patched);
+  for (const previous of [selected, oldRows]) {
+    await fs.writeFile(asset, previous);
+    const info = await inspect(target);
+    assert.equal(info.webview.fileRows, true);
+    assert.equal(await apply(target, true), true);
+    assert.equal(await apply(target, true), false);
+    assert.equal(await fs.readFile(asset, 'utf8'), patched);
+    assert.equal(await fs.readFile(info.webview.backup, 'utf8'), card);
+    await apply(target, false);
+    assert.equal(await fs.readFile(asset, 'utf8'), card);
+    assert.equal(await fs.readFile(entry, 'utf8'), host);
+  }
+  await fs.writeFile(asset, oldRows + '// local');
   await assert.rejects(apply(target, true), /备份不一致/);
 });
